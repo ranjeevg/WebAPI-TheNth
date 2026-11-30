@@ -29,19 +29,10 @@ public sealed class IndividualWeatherData
 public sealed class UnitsUsed
 {
     public string? time { get; set; } 
-        = DateTime.MinValue.ToString("yyyy-MM-ddThh:mm tt");
     
     public string? temperature_2m { get; set; }
         
-    public string? rainfall { get; set; }
-        
-    public string? apparent_temperature { get; set; }
-        
-    public string? precipitation { get; set; }
-        
     public string? rain { get; set; }
-        
-    public string? showers { get; set; }
         
     public string? snowfall { get; set; }
         

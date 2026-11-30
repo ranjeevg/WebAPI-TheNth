@@ -9,51 +9,51 @@ public interface IWeatherService
 
 {
     HttpClient Client { get; set; }
-    
+
     Task<OpenMeteoAPIResponse> GetWeatherForecast(
-        double _lat, 
-        double _long, 
+        double _lat,
+        double _long,
         string timezone = "UTC-0700"
     );
 }
 
 public sealed class OpenMeteoService(IHttpClientFactory _factory) : IWeatherService
-{    
-    public HttpClient Client { get; set; } 
+{
+    public HttpClient Client { get; set; }
         = _factory.CreateClient("weatherForecastService");
 
     public async Task<OpenMeteoAPIResponse> GetWeatherForecast(
-        double latitude, 
+        double latitude,
         double longitude,
         string timezone = "UTC-0700"
     )
-    
+
     {
-        if (Client is null || Client.BaseAddress is null) 
+        if (Client is null || Client.BaseAddress is null)
             throw new Exception("HTTP Client not initialized.");
 
-        // cancellation token 
-        CancellationToken token = new();
+        // cancellation token
+        CancellationToken token = CancellationToken.None;
         token.ThrowIfCancellationRequested();
 
-        Dictionary<string, string> queryParams = new Dictionary<string, string>
+        var queryParams = new Dictionary<string, string>
         {
             ["latitude"] = $"{latitude}",
             ["longitude"] = $"{longitude}",
             ["timezone"] = timezone,
-            ["hourly"] = "temperature_2m,precipitation,rain,snowfall"
+            ["hourly"] = "temperature_2m,rain,snowfall"
         };
 
         var UriParams = queryParams
-            // select each entry in the hash table and formatting it as a string of format 
-                // [KeyName]=[Value] 
+            // select each entry in the hash table and formatting it as a string of format
+                // [KeyName]=[Value]
             .Select(kv => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(kv.Value?.ToString() ?? "<null>")}");
 
         string paramsStringForUri = String.Join("&", UriParams);
 
-        string APIURI = $"{Client.BaseAddress?.ToString() ?? "NOT FOUND"}" + 
+        string APIURI = $"{Client.BaseAddress?.ToString() ?? "NOT FOUND"}" +
             "?" + paramsStringForUri;
-        
+
         try
         {
           var response = await Client
